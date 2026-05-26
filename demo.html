@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
@@ -43,34 +43,71 @@ html, body{
   z-index: 10;
   overflow: hidden;
 }
-.text-item{
+/* 爱心包裹的名字 */
+.name-wrap{
   position: absolute;
-  font-size: 22px;
-  font-weight: bold;
-  color: #ffb7c5;
-  text-shadow: 0 0 8px rgba(255, 182, 193, 0.8), 0 0 20px rgba(255, 105, 180, 0.5);
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
   opacity: 0;
-  animation: textFloat 8s ease-in-out infinite;
-  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  animation: wrapFloat 7s ease-in-out infinite;
 }
-@keyframes textFloat{
-  0%{
-    opacity: 0;
-    transform: translateY(20px) scale(0.8);
-  }
-  15%{
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-  70%{
-    opacity: 1;
-    transform: translateY(-10px) scale(1);
-  }
-  100%{
-    opacity: 0;
-    transform: translateY(-30px) scale(0.9);
-  }
+@keyframes wrapFloat{
+  0%{ opacity: 0; transform: translateY(30px) scale(0.7); }
+  12%{ opacity: 1; transform: translateY(0) scale(1); }
+  75%{ opacity: 1; transform: translateY(-8px) scale(1); }
+  100%{ opacity: 0; transform: translateY(-35px) scale(0.85); }
+}
+/* 红色爱心 */
+.heart{
+  color: #ff1744;
+  font-size: 18px;
+  line-height: 1;
+  animation: heartbeat 1.2s ease-in-out infinite;
+  text-shadow: 0 0 6px rgba(255, 23, 68, 0.6), 0 0 14px rgba(255, 23, 68, 0.3);
+  display: inline-block;
+}
+.heart:nth-child(2){ animation-delay: 0.15s; }
+@keyframes heartbeat{
+  0%, 100%{ transform: scale(1); }
+  14%{ transform: scale(1.25); }
+  28%{ transform: scale(1); }
+  42%{ transform: scale(1.18); }
+  56%{ transform: scale(1); }
+}
+/* 名字文字 */
+.name-text{
+  font-size: 24px;
+  font-weight: bold;
+  color: #fff0f5;
+  letter-spacing: 4px;
+  text-shadow:
+    0 0 8px rgba(255, 105, 180, 0.9),
+    0 0 20px rgba(255, 20, 147, 0.5),
+    0 0 35px rgba(255, 20, 147, 0.25);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  white-space: nowrap;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: rgba(255, 20, 147, 0.08);
+  border: 1px solid rgba(255, 105, 180, 0.25);
+  box-shadow: 0 0 15px rgba(255, 105, 180, 0.15), inset 0 0 10px rgba(255, 105, 180, 0.05);
+}
+/* 飘落的小爱心 */
+.mini-heart{
+  position: absolute;
+  color: #ff1744;
+  font-size: 14px;
+  opacity: 0;
+  animation: miniDrop 5s linear infinite;
+  text-shadow: 0 0 5px rgba(255, 23, 68, 0.5);
+}
+@keyframes miniDrop{
+  0%{ opacity: 0; transform: translateY(-20px) rotate(0deg); }
+  10%{ opacity: 0.8; }
+  90%{ opacity: 0.6; }
+  100%{ opacity: 0; transform: translateY(100vh) rotate(360deg); }
 }
 /* 刘海屏安全区适配 */
 @supports (padding-top: env(safe-area-inset-top)) {
@@ -150,31 +187,38 @@ var RENDERER = {
 			var axis = this.cherries[i].getAxis();
 			this.cherries[i].thresholdY = this.height / 2 + this.height * this.cherries[i].SURFACE_RATE * axis.rate;
 		}
-		this.repositionTextLayer();
 	},
 	initTextLayer: function(){
-		var texts = ['梦梦', '小梦', '小夏', '乖乖', '夏夏', '宝宝', '小宝', '小乖', '梦宝', '夏宝'];
+		var names = ['梦梦', '小梦', '小夏', '乖乖', '夏夏', '宝宝', '小宝', '小乖', '梦宝', '夏宝'];
 		var layer = document.getElementById('text-layer');
 		if (!layer) return;
 		layer.innerHTML = '';
-		var w = this.width;
-		var h = this.height;
-		for (var i = 0; i < texts.length; i++) {
-			var div = document.createElement('div');
-			div.className = 'text-item';
-			div.textContent = texts[i];
-			// 随机位置，避开边缘
-			var left = 8 + Math.random() * 74; // 8% ~ 82%
-			var top = 10 + Math.random() * 70; // 10% ~ 80%
-			div.style.left = left + '%';
-			div.style.top = top + '%';
-			div.style.animationDelay = (i * 1.2) + 's';
-			div.style.animationDuration = (6 + Math.random() * 4) + 's';
-			layer.appendChild(div);
+		for (var i = 0; i < names.length; i++) {
+			var wrap = document.createElement('div');
+			wrap.className = 'name-wrap';
+			wrap.innerHTML =
+				'<span class="heart">❤</span>' +
+				'<span class="name-text">' + names[i] + '</span>' +
+				'<span class="heart">❤</span>';
+			var left = 5 + Math.random() * 78;
+			var top = 8 + Math.random() * 72;
+			wrap.style.left = left + '%';
+			wrap.style.top = top + '%';
+			wrap.style.animationDelay = (i * 1.1) + 's';
+			wrap.style.animationDuration = (6 + Math.random() * 3) + 's';
+			layer.appendChild(wrap);
 		}
-	},
-	repositionTextLayer: function(){
-		// 窗口大小变化时，文字位置保持百分比自适应，无需额外处理
+		// 飘落小爱心
+		for (var j = 0; j < 12; j++) {
+			var mini = document.createElement('div');
+			mini.className = 'mini-heart';
+			mini.textContent = '❤';
+			mini.style.left = (Math.random() * 95) + '%';
+			mini.style.animationDelay = (Math.random() * 5) + 's';
+			mini.style.animationDuration = (4 + Math.random() * 3) + 's';
+			mini.style.fontSize = (10 + Math.random() * 10) + 'px';
+			layer.appendChild(mini);
+		}
 	},
 	createCherries : function(){
 		for(var i = 0, length = Math.round(this.INIT_CHERRY_BLOSSOM_COUNT * this.width / 1000); i < length; i++){
